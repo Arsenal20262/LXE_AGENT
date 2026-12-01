@@ -42,7 +42,7 @@ Skill 正文引用的相对资源路径，以该 Skill 所在目录为基准，�
 
 lxeskillCLI 的命令契约由其自身维护；调用方通过 `lxeskill list`、`lxeskill describe ...`、`lxeskill datasets list` 按需查询。Agent 工具使用通用执行权限和进程规则，不直接加载 `catalog.json`。
 
-完整业务说明只维护在 [`skills/`](../../../skills) 中，可从 [FBA 工作流](../../../skills/fba-workflow-map/SKILL.md)、[Amazon 补货工作流](../../../skills/amazon-replenishment/SKILL.md)、[东南亚备货工作流](../../../skills/southeast-asia-replenishment-workflow-map/SKILL.md)等入口查找，或使用桌面 Skill 列表查看当前可用项。项目不内置的外部 CLI 可从自身文档查询用法。外部平台原始资料保留在 [reference/](reference/README.md)，不代替当前运行指引。
+预置业务说明在 [`skills/`](../../../skills)，独立发行的业务包在 [`skill-packages/`](../../../skill-packages)，可从 [FBA 工作流](../../../skills/fba-workflow-map/SKILL.md)、[Amazon 补货工作流](../../../skill-packages/amazon-replenishment/SKILL.md)、[东南亚备货工作流](../../../skills/southeast-asia-replenishment-workflow-map/SKILL.md)等入口查找，或使用桌面 Skill 列表查看当前可用项。项目不内置的外部 CLI 可从自身文档查询用法。外部平台原始资料保留在 [reference/](reference/README.md)，不代替当前运行指引。
 
 ## 读取调用与命令统计
 
@@ -50,6 +50,7 @@ lxeskillCLI 的命令契约由其自身维护；调用方通过 `lxeskill list`�
 
 - 每次原生 `read` 的目标匹配本轮发现的 Skill 文件，就计一次 **Skill 读取调用**，重复读取重复计数。
 - 对直接以 `lxeskill` 或 `lxeskill.cmd` 开头的 `exec` 请求做简单识别；回合结束时通过公开 `lxeskill list` 查询命令归属，计入相应 Skill 的 **命令调用次数**。不解析所有 shell 包装形式，也不把任意命令猜成 Skill 调用。
+- 通过受管 Python 执行独立技能包时，本版仍记录通用 `exec` 调用和 Skill 读取，包内命令不计入这项宿主 CLI 命令统计。
 
 两者都是调用次数，不代表读取成功或业务成功。`/skill-name` 的直接注入不是一次原生 `read`；工具激活也不是独立的统计计数。归属查询失败保留诊断，不拦截工具执行。
 

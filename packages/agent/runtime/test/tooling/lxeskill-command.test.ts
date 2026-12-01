@@ -46,15 +46,13 @@ test("exec cards retain the actual command without inferring a business skill", 
 });
 
 
-test("attributes both replenishment versions through the real CLI contract", async () => {
+test("does not attribute retired Amazon commands to the host CLI", async () => {
   const stats = new TurnStatistics({ directory: root, commandSkills: () => queryLxeSkillCommandSkills({
-    cwd: root, environment: process.env,
+    cwd: root, environment: { ...process.env, LXESKILL_SKILL_SCOPE: "amazon-replenishment" },
     executablePath: join(root, process.platform === "win32" ? ".venv/Scripts/lxeskill.exe" : ".venv/bin/lxeskill"),
   }) });
   for (const version of ["v1", "v2"]) stats.observe("exec", { command: `lxeskill replenish calculate --version ${version}` });
-  expect((await stats.snapshot()).executions).toMatchObject(Array(2).fill({
-    skill: "amazon-replenishment", command: "replenish calculate",
-  }));
+  expect(await stats.snapshot()).toMatchObject({ tools: [{ name: "exec", calls: 2 }], executions: [] });
 });
 
 test("attributes all Yacang login actions through one real CLI command", async () => {
